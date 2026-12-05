@@ -1,0 +1,32 @@
+# HSTS fara includeSubDomains pana la decizia @sorin (confirma ca toate subdomeniile *.axait.ro sunt HTTPS).
+# Cloudflare Pages: acest fișier intră în RĂDĂCINA folderului de output (dist/), nu în rădăcina repo-ului.
+# Nu se aplică răspunsurilor generate de Pages Functions (acolo se setează în cod).
+
+# Domeniile *.pages.dev și preview-urile nu se indexează niciodată
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; connect-src 'self'; form-action 'self' mailto:
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+  X-Content-Type-Options: nosniff
+
+/multumim/
+  X-Robots-Tag: noindex, nofollow

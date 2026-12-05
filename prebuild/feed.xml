@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Noutăți Axa IT Company</title>
+    <link>https://axait.ro/</link>
+    <atom:link href="https://axait.ro/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Noutăți despre serviciile Axa IT Company și despre StudioAI, echipe de agenți AI pentru firme din România.</description>
+    <language>ro-ro</language>
+    <lastBuildDate>Fri, 04 Dec 2026 22:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Ce poate face un agent AI într-o firmă de 20 de oameni și ce nu poate</title>
+      <link>https://axait.ro/resurse/blog/ce-poate-face-un-agent-ai-intr-o-firma-de-20-de-oameni/</link>
+      <guid isPermaLink="true">https://axait.ro/resurse/blog/ce-poate-face-un-agent-ai-intr-o-firma-de-20-de-oameni/</guid>
+      <pubDate>Fri, 04 Dec 2026 22:00:00 GMT</pubDate>
+      <description>Într-o firmă de 20 de oameni, timpul se duce pe lucruri mici: contractul-tip căutat, oferta refăcută, aceleași trei întrebări. Un agent AI poate prelua munca repetitivă pe text și documente, de la sortat mailuri la ciorne de ofertă. Nu poate lua decizii cu răspundere și nu e de încredere fără sursă și fără un om care verifică.</description>
+    </item>
+    <item>
+      <title>Ce ajunge la furnizorul de modele AI când un angajat folosește un asistent</title>
+      <link>https://axait.ro/resurse/blog/ce-ajunge-la-furnizorul-de-modele-ai-cand-un-angajat-foloseste-un-asistent/</link>
+      <guid isPermaLink="true">https://axait.ro/resurse/blog/ce-ajunge-la-furnizorul-de-modele-ai-cand-un-angajat-foloseste-un-asistent/</guid>
+      <pubDate>Fri, 04 Dec 2026 22:00:00 GMT</pubDate>
+      <description>Te întrebi, pe bună dreptate, unde ajung datele când un coleg folosește un asistent. Când un angajat cere ceva unui asistent AI, textul necesar sarcinii pleacă la modelul de limbaj, care rulează în cloud la furnizorul de modele. Documentele în sine pot sta pe serverul firmei, iar accesul se controlează pe utilizator.</description>
+    </item>
+    <item>
+      <title>Cum predai un post când pleacă un om-cheie din firmă</title>
+      <link>https://axait.ro/resurse/blog/cum-predai-un-post-cand-pleaca-un-om-cheie/</link>
+      <guid isPermaLink="true">https://axait.ro/resurse/blog/cum-predai-un-post-cand-pleaca-un-om-cheie/</guid>
+      <pubDate>Fri, 04 Dec 2026 22:00:00 GMT</pubDate>
+      <description>Un om-cheie își dă demisia, iar urmașul află pe apucate cum se face fiecare lucru. Predarea unui post merge bine când ce știe omul care pleacă e scris, nu doar povestit: pași, locuri, contacte, excepții. Un asistent AI ajută la organizarea și căutarea notelor, dar munca de a le scrie rămâne a oamenilor.</description>
+    </item>
+  </channel>
+</rss>

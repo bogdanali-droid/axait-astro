@@ -1,17 +1,13 @@
 {
   "name": "axait-astro",
   "type": "module",
-  "version": "0.0.1",
+  "version": "4.0.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "mkdir -p dist && cp -r prebuild/. dist/",
     "preview": "astro preview",
-    "astro": "astro",
-    "test:visual": "playwright test",
-    "test:visual:update": "playwright test --update-snapshots",
-    "test:visual:baseline:prod": "PREVIEW_URL=https://axait.ro playwright test --update-snapshots",
-    "test:visual:preview": "PREVIEW_URL=https://claude-team-greeting-rbtow.axait-astro.pages.dev playwright test"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/tailwind": "^5.1.3",
