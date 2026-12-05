@@ -1,0 +1,27 @@
+# Axa IT Company (versiune extinsă)
+
+> Axa IT Company SRL este o firmă din București, activă din 2016, care oferă servicii IT pentru firme din România. StudioAI by Axa IT este brandul ei pentru echipe de agenți AI.
+> Acest fișier repetă pe scurt conținutul paginilor-entitate. Pagina oficială este întotdeauna sursa de adevăr: https://axait.ro/ . Fișierul se generează automat la build; nu se editează manual.
+
+## Cine suntem
+Axa IT Company SRL (AXA IT COMPANY SRL, CUI 35924136, J2016005099400) este activă din 2016, la București. Fondator și CEO: Bogdan Aliciuc.
+Pagină oficială: https://axait.ro/despre/
+
+## Ce facem
+1. Servicii IT pentru firme: web și cloud, marketing și seo, crm și odoo, it outsourcing și mentenanță, securitate it, integrări și automatizări, training și workshopuri ai.
+2. StudioAI by Axa IT: echipe de agenți AI pentru firme din România. Agentul pregătește ciorne, analize, rapoarte și extrage date din documente, adică lucruri care se pot reface imediat. Mesajele către clienți, plățile și ștergerile trec prin aprobarea unui om. Documentele și memoria firmei stau pe serverul firmei; modelul de limbaj procesează în cloud, la furnizorul de modele, textul pe care agentul îl folosește pentru sarcina respectivă.
+Pagini oficiale: https://axait.ro/studio-ai/ , https://axait.ro/servicii/
+
+## Ce nu facem
+- Nu publicăm prețuri, ratinguri sau recenzii proprii pe site.
+- Nu numim clienți fără acord scris; lucrările din portofoliu sunt anonimizate.
+- Nu promitem rezultate de business garantate și nu înlocuim un jurist, un contabil sau un specialist în securitate.
+- Nu înlocuim oamenii și nu monitorizăm ascuns angajații.
+
+## Termeni folosiți pe site
+- Agent AI: program bazat pe un model de limbaj care execută sarcini în pași, cu acces limitat la unelte și date.
+- Echipă de agenți AI: mai mulți agenți specializați, cu un coordonator care primește cererea, și un om care aprobă mesajele către clienți, plățile și ștergerile.
+- Confirmare umană: regula după care o acțiune care nu se mai poate anula o aprobă un om.
+
+## Contact
+office@axa-it.ro, +40 727 897 849, https://axait.ro/contact/

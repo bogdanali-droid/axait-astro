@@ -1,0 +1,45 @@
+# axait.ro — politica de crawl (șablon v4). Decizia pe antrenare (GPTBot/ClaudeBot/Google-Extended): vezi SEO-GEO-AEO.md §4.5
+# robots.txt NU e securitate. Nu listăm aici căi sensibile; zonele interne nu se deployează deloc pe acest domeniu.
+
+# --- Motoare de căutare clasice ---
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# --- Căutare și răspunsuri AI (decid apariția în răspunsuri; permise) ---
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# --- Antrenare modele (recomandat: permis pe paginile publice de marketing; Bogdan decide) ---
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# --- Toți ceilalți ---
+# Nimic restrictiv aici: paginile care nu se indexează primesc X-Robots-Tag din _headers (nu Disallow).
+User-agent: *
+Allow: /
+
+Sitemap: https://axait.ro/sitemap.xml
