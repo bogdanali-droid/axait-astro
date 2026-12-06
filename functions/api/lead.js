@@ -4,17 +4,23 @@
  *   RESEND_API_KEY  (secret, obligatoriu)  cheia Resend; fără ea funcția răspunde 503 și site-ul cade pe mailto
  *   LEAD_TO         (opțional)             destinatar, implicit office@axa-it.ro
  *   LEAD_FROM       (opțional)             expeditor, implicit "Site axait.ro <site@axait.ro>" (domeniul axait.ro e verificat în Resend)
- *   RESEND_API_URL  (doar teste)           înlocuiește https://api.resend.com/emails; nu se setează în producție
+ *   LEAD_KV         (opțional, binding KV)  plafon global fără date personale: cel mult 30 cereri/oră și 150/zi (contor pe oră/zi, fără IP, fără conținut); lipsă binding = fără plafon
+ *   LEAD_ALLOW_ANY_HOST (doar teste locale) permite și alt host decât axait.ro / www.axait.ro (altfel *.pages.dev și previzualizările dau 403)
+ * URL-ul Resend e hardcodat (cheia nu poate fi trimisă altundeva prin variabile de mediu).
  *
  * Reguli: același origin (Origin + Sec-Fetch-Site), JSON de maximum 8 KB, câmpurile formularului și nimic altceva, validare strictă,
  * honeypot (hp_x7) și timp minim de completare (elapsed_ms) => 200 fără livrare, răspunsuri JSON fără detalii interne,
  * conținutul cererii nu se loghează niciodată (nici în erori), fără scripturi sau resurse terțe în pagină.
- * Fără stocare: nu salvăm cererea, nici IP-ul. Fără limitare pe IP aici (nu există stocare); se poate adăuga regulă Cloudflare Rate Limiting pe /api/lead. */
+ * Fără stocare a cererii sau a IP-ului. Limitarea pe IP o face regula Cloudflare Rate Limiting de pe zonă (pe *.pages.dev nu se aplică, de aceea allowlist-ul de host).
+ * Risc acceptat (L4): dacă Resend acceptă mesajul după abort-ul de 8 s, vizitatorul vede 503, trece pe mailto și poate apărea un lead dublu. */
 
 const DEFAULT_TO = 'office@axa-it.ro';
 const DEFAULT_FROM = 'Site axait.ro <site@axait.ro>';
 const RESEND_URL = 'https://api.resend.com/emails';
 const MAX_BODY = 8192;
+const HOSTS = ['axait.ro', 'www.axait.ro'];
+const CAP_HOUR = 30;
+const CAP_DAY = 150;
 const MIN_ELAPSED_MS = 2500;
 const SEND_TIMEOUT_MS = 8000;
 
@@ -23,7 +29,7 @@ const FIELDS = new Set([...Object.keys(LIMITS), 'hp_x7', 'elapsed_ms']);
 const EMAIL_RE = /^[^\s@<>"',;:()[\]\\]+@[^\s@<>"',;:()[\]\\]+\.[^\s@<>"',;:()[\]\\]+$/;
 const PHONE_RE = /^[0-9+().\s-]{5,40}$/;
 /* caractere de control (în afară de \n și \t la „proces”) și separatori Unicode de linie */
-const CTRL = /[\u0000-\u0008\u000B-\u001F\u007F\u2028\u2029]/;
+const CTRL = /[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2066-\u2069\uFEFF]/;
 
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
   status,
@@ -52,7 +58,7 @@ export function validate(input) {
   if (d.website) {
     let u;
     try { u = new URL(d.website); } catch { return { ok: false }; }
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') { return { ok: false }; }
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) { return { ok: false }; }
   }
   if (d.pagina && !/^\/[A-Za-z0-9/_.-]*$/.test(d.pagina)) { return { ok: false }; }
   const hp = input.hp_x7;
@@ -86,8 +92,41 @@ export function buildEmail(d, env) {
   return msg;
 }
 
-export async function handle(request, env, fetchFn = fetch) {
+/* citește corpul cu plafon: și fără Content-Length (chunked) se oprește la MAX_BODY (L1) */
+async function readBody(request) {
+  if (!request.body) { return ''; }
+  const reader = request.body.getReader();
+  const parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) { break; }
+    n += value.byteLength;
+    if (n > MAX_BODY) { try { await reader.cancel(); } catch { /* ignorat */ } return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0;
+  for (const c of parts) { all.set(c, o); o += c.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
+/* plafon global aproximativ (KV e eventual consistent), fără date personale: doar contoare pe oră și pe zi */
+async function overCap(env) {
+  if (!env.LEAD_KV) { return false; }
+  const iso = new Date().toISOString();
+  const kh = `lead:${iso.slice(0, 13)}`; const kd = `lead:${iso.slice(0, 10)}`;
+  try {
+    const [h, d] = await Promise.all([env.LEAD_KV.get(kh), env.LEAD_KV.get(kd)]);
+    const hn = Number(h || 0); const dn = Number(d || 0);
+    if (hn >= CAP_HOUR || dn >= CAP_DAY) { return true; }
+    await Promise.all([env.LEAD_KV.put(kh, String(hn + 1), { expirationTtl: 7200 }), env.LEAD_KV.put(kd, String(dn + 1), { expirationTtl: 172800 })]);
+  } catch { /* KV indisponibil: nu blocăm formularul */ }
+  return false;
+}
+
+export async function handle(request, env, fetchFn = fetch, opts = {}) {
   const url = new URL(request.url);
+  /* doar domeniul site-ului: *.pages.dev și previzualizările nu trimit emailuri (acolo regulile WAF ale zonei nu se aplică) */
+  if (!HOSTS.includes(url.hostname) && !(env && env.LEAD_ALLOW_ANY_HOST === '1')) { return fail(403, 'forbidden'); }
   /* același origin: Origin trebuie să existe și să fie al site-ului; Sec-Fetch-Site (dacă îl trimite browserul) nu poate fi cross-site */
   const origin = request.headers.get('Origin');
   if (!origin || origin !== url.origin) { return fail(403, 'forbidden'); }
@@ -97,8 +136,8 @@ export async function handle(request, env, fetchFn = fetch) {
   const len = Number(request.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) { return fail(413, 'too_large'); }
   let text;
-  try { text = await request.text(); } catch { return fail(400, 'bad_request'); }
-  if (text.length > MAX_BODY) { return fail(413, 'too_large'); }
+  try { text = await readBody(request); } catch { return fail(400, 'bad_request'); }
+  if (text === null) { return fail(413, 'too_large'); }
   let input;
   try { input = JSON.parse(text); } catch { return fail(400, 'bad_request'); }
   const v = validate(input);
@@ -106,10 +145,11 @@ export async function handle(request, env, fetchFn = fetch) {
   /* boții: câmpul-capcană completat sau formular trimis prea repede => 200 fără livrare (nu aflăm ce a declanșat) */
   if (v.honeypot || v.elapsed === undefined || v.elapsed < MIN_ELAPSED_MS) { return json(200, { ok: true }); }
   if (!env || !env.RESEND_API_KEY) { return fail(503, 'unavailable'); }
+  if (await overCap(env)) { return fail(503, 'unavailable'); }
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), SEND_TIMEOUT_MS);
+  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || SEND_TIMEOUT_MS);
   try {
-    const res = await fetchFn(env.RESEND_API_URL || RESEND_URL, {
+    const res = await fetchFn(RESEND_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(buildEmail(v.data, env)),

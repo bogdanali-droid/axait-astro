@@ -1,4 +1,4 @@
-/* Teste pentru functions/api/lead.js (fără rețea: Resend e înlocuit cu un mock). Rulare: node --test tests/lead/ */
+/* Teste pentru functions/api/lead.js (fără rețea: Resend e înlocuit cu un mock). Rulare: node --test 'tests/lead/*.test.mjs' (sau npm run test:lead) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handle, validate, onRequest } from '../../functions/api/lead.js';
@@ -74,4 +74,49 @@ test('nu se loghează conținutul cererii (nici la erori Resend/rețea)', async 
 test('textul emailului nu poate injecta antete: câmpurile cu \\n sunt respinse, proces cu \\n rămâne doar în corp', async () => {
   const f = mock(); await handle(req({ ...good, proces: 'a\nSubject: x' }), env, f);
   assert.equal(f.calls[0].body.subject, 'Cerere de pe site: discuție de 20 de minute');
+});
+
+/* ---- revizia premium (C1/M1, M3, L1, L3, L9) ---- */
+test('host: doar axait.ro și www.axait.ro; *.pages.dev și preview-urile dau 403 fără apel către Resend; LEAD_ALLOW_ANY_HOST doar pentru teste', async () => {
+  const f = mock();
+  const at = (host, o = {}) => new Request(`https://${host}/api/lead`, { method: 'POST', headers: { Origin: `https://${host}`, 'Content-Type': 'application/json', ...o }, body: JSON.stringify(good) });
+  for (const h of ['proiect.pages.dev', 'abc123.proiect.pages.dev', 'evil.example', 'axait.ro.evil.example']) { assert.equal((await handle(at(h), env, f)).status, 403, h); }
+  assert.equal(f.calls.length, 0);
+  assert.equal((await handle(at('axait.ro'), env, f)).status, 200);
+  assert.equal((await handle(at('www.axait.ro'), env, f)).status, 200);
+  assert.equal((await handle(at('localhost:8788'.split(':')[0]), { ...env, LEAD_ALLOW_ANY_HOST: '1' }, f)).status, 200);
+});
+test('M3: RESEND_API_URL din mediu e ignorat: cheia pleacă doar spre api.resend.com', async () => {
+  const f = mock(); await handle(req(good), { ...env, RESEND_API_URL: 'https://evil.example/x' }, f);
+  assert.equal(f.calls[0].url, 'https://api.resend.com/emails');
+});
+test('L1: corp chunked (fără Content-Length) peste 8 KB => 413 fără să fie citit tot; sub 8 KB trece', async () => {
+  const enc = new TextEncoder(); const big = enc.encode(JSON.stringify({ ...good, proces: 'a'.repeat(1400) }) + ' '.repeat(9000));
+  const mk = (bytes) => new Request(`${ORIGIN}/api/lead`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, duplex: 'half', body: new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += 1000) { c.enqueue(bytes.slice(i, i + 1000)); } c.close(); } }) });
+  assert.equal((await handle(mk(big), env, mock())).status, 413);
+  assert.equal((await handle(mk(enc.encode(JSON.stringify(good))), env, mock())).status, 200);
+});
+test('L3: caractere bidi/zero-width și website cu utilizator/parolă sunt respinse', () => {
+  for (const b of [{ ...good, nume: 'Ion‮popescu' }, { ...good, nume: 'Ion​x' }, { ...good, proces: 'text⁦ascuns' }, { ...good, website: 'https://user:parola@firma.ro' }, { ...good, website: 'https://user@firma.ro' }]) { assert.equal(validate(b).ok, false, JSON.stringify(b).slice(0, 50)); }
+});
+test('email de 254 de caractere valid (local 64 + domenii) trece, 255 nu', () => {
+  const mail = (n) => { const dom = `${'d'.repeat(60)}.${'e'.repeat(60)}.${'f'.repeat(60)}.ro`; const local = 'a'.repeat(n - dom.length - 1); return `${local}@${dom}`; };
+  assert.equal(mail(254).length, 254);
+  assert.equal(validate({ ...good, email: mail(254) }).ok, true);
+  assert.equal(validate({ ...good, email: mail(255) }).ok, false);
+});
+test('timeout: dacă Resend nu răspunde, abort și 503 (timeout injectat, fără așteptare de 8 s)', async () => {
+  const hang = (url, init) => new Promise((_, rej) => { init.signal.addEventListener('abort', () => rej(new Error('abort'))); });
+  const r = await handle(req(good), env, hang, { timeoutMs: 50 });
+  assert.equal(r.status, 503);
+});
+test('plafon global (KV opțional): peste 30/oră sau 150/zi => 503 fără apel Resend; fără KV nu există plafon; KV căzut nu blochează', async () => {
+  const store = new Map(); const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  const f = mock(); const e = { ...env, LEAD_KV: kv };
+  for (let i = 0; i < 30; i += 1) { assert.equal((await handle(req(good), e, f)).status, 200); }
+  assert.equal((await handle(req(good), e, f)).status, 503);
+  assert.equal(f.calls.length, 30);
+  assert.ok([...store.keys()].every((k) => /^lead:\d{4}-\d{2}-\d{2}(T\d{2})?$/.test(k)), 'chei fără date personale');
+  const broken = { get: async () => { throw new Error('kv'); }, put: async () => { throw new Error('kv'); } };
+  assert.equal((await handle(req(good), { ...env, LEAD_KV: broken }, mock())).status, 200);
 });
