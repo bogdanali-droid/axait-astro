@@ -30,3 +30,11 @@ https://:version.:project.pages.dev/*
 
 /multumim/
   X-Robots-Tag: noindex, nofollow
+
+# Carte de vizită digitală (link din coduri QR tipărite): .vcf se descarcă în agenda telefonului
+/card/*.vcf
+  Content-Type: text/vcard; charset=utf-8
+  Content-Disposition: attachment; filename="bogdan-aliciuc.vcf"
+
+/card/
+  X-Robots-Tag: noindex
