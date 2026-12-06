@@ -142,7 +142,7 @@ export async function handle(request, env, deps = {}) {
   const v = validate(input);
   if (!v.ok) { return fail(400, 'bad_request'); }
   if (v.pii) { return fail(422, 'personal_data'); }
-  if (!env || !env.ANTHROPIC_API_KEY) { return json(503, { ok: false, error: 'unavailable', diag: 'no_key' }); }
+  if (!env || !env.ANTHROPIC_API_KEY) { return fail(503, 'unavailable'); }
   if (await overCap(env)) { return fail(503, 'unavailable'); }
 
   const client = new Anthropic({
@@ -160,7 +160,7 @@ export async function handle(request, env, deps = {}) {
   } catch (err) {
     clearTimeout(deadline);
     console.error(`agent: API indisponibil (${err instanceof Anthropic.APIError ? err.status ?? 'conexiune' : 'necunoscut'})`);
-    return json(503, { ok: false, error: 'unavailable', diag: err instanceof Anthropic.APIError ? `api_${err.status ?? 'conn'}_${(err.error && err.error.error && err.error.error.type) || ''}` : 'other' });
+    return fail(503, 'unavailable');
   }
 
   const enc = new TextEncoder();
