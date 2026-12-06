@@ -38,3 +38,13 @@ https://:version.:project.pages.dev/*
 
 /card/
   X-Robots-Tag: noindex
+
+/studio-ai/subtitrare-live/
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
+  Cache-Control: no-cache
+
+/studio-ai/subtitrare-live/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
+  Cache-Control: no-cache

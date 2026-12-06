@@ -1,5 +1,5 @@
-/* Povestea de pe Acasă: progres pe scroll, ceas, indicator de capitole, glisoare înainte/după, dock, alegeri.
-   Fără rețea, fără cookie, fără stocare, fără eval. Calculatoarele și ghidul sunt ale paginii (tools.js), aici doar deschidem calculatorul ales.
+/* Povestea de pe /o-zi-de-luni/: progres pe scroll, ceas, indicator de capitole, glisoare înainte/după, alegeri.
+   Fără rețea, fără cookie, fără stocare, fără eval. Calculatoarele sunt pe /resurse/calculatoare/; ghidul și formularul sunt pe Acasă și în app.js.
    Scroll-ul nu e deturnat: animația urmează poziția paginii, iar în afara ecranului nu rulează nimic (clasa .on). */
 (function () {
   'use strict';
@@ -12,7 +12,6 @@
   var reduce = !!(mq && mq.matches);
   var animOn = !reduce;
   var simple = false;
-  var kb = false; /* navigare cu tastatura: dock-ul nu se mai ascunde la scroll */
   root.classList.add('js');
 
   /* ---------- geometrie în cache (fără citiri de layout la fiecare scroll) ---------- */
@@ -50,19 +49,7 @@
     setTimeout(function () { clT.textContent = '07:42'; lastT = '07:42'; }, 1900);
   }
 
-  /* ---------- dock: se ascunde la scroll în jos și în capitolele cu CTA pe pagină, ca să nu acopere text ---------- */
-  var dock = $('#dock');
   var chosen = $('#chosen');
-  var lastY = window.pageYOffset;
-  var down = false;
-  function dockUpdate(y, id) {
-    var dy = y - lastY;
-    if (Math.abs(dy) > 6) { down = dy > 0; lastY = y; }
-    var hide = y < vh * 0.7 || id === 'ch10' || id === 'ch11' || (down && !kb);
-    if (dock) { dock.classList.toggle('away', hide); }
-    if (chosen) { chosen.classList.toggle('away', hide); }
-    if (chosen && (id === 'ch10' || id === 'ch11')) { chosen.classList.remove('on'); }
-  }
 
   /* ---------- cadrul: progres pe capitol, capitolul curent, animații doar pe ecran ---------- */
   var ticking = false;
@@ -114,7 +101,8 @@
       if (found.id === 'ch0' && !introDone) { t = lastT; }
       setClock(t || found.el.getAttribute('data-label'), s);
     }
-    dockUpdate(y, found ? found.id : '');
+    /* toast-ul „Ai ales” nu stă peste blocul final */
+    if (chosen) { chosen.classList.toggle('away', !!found && found.id === 'ch10'); if (found && found.id === 'ch10') { chosen.classList.remove('on'); } }
   }
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', measure);
@@ -126,8 +114,6 @@
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measure); }
   window.addEventListener('load', measure);
   document.addEventListener('visibilitychange', function () { root.classList.toggle('hid', document.hidden); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { kb = true; if (dock) { dock.classList.remove('away'); } } });
-  document.addEventListener('pointerdown', function () { kb = false; });
   if (animOn) {
     var t0 = performance.now();
     (function tw(t) {
@@ -139,17 +125,17 @@
   }
 
   /* ---------- animații pornite / oprite, varianta simplă ---------- */
-  var btnA = $('#anim');
+  var btnA = $$('[data-anim]', document);
   var btnA2 = $('#anim2');
   var btnS = $('#simple');
   function setAnim(on) {
     animOn = on;
     root.classList.toggle('noanim', !on);
-    [btnA, btnA2].forEach(function (b) { if (b) { b.setAttribute('aria-pressed', String(!on)); } });
+    btnA.concat([btnA2]).forEach(function (b) { if (b) { b.setAttribute('aria-pressed', String(!on)); } });
     chs.forEach(function (g) { g.p = -1; });
     req();
   }
-  if (btnA) { btnA.addEventListener('click', function () { setAnim(!animOn); }); }
+  btnA.forEach(function (b) { b.addEventListener('click', function () { setAnim(!animOn); }); });
   if (btnA2) { btnA2.hidden = false; btnA2.setAttribute('aria-pressed', String(!animOn)); btnA2.addEventListener('click', function () { setAnim(!animOn); }); }
   if (btnS) {
     btnS.hidden = false;
@@ -245,33 +231,6 @@
         toastTimer = window.setTimeout(function () { if (!chosen.contains(document.activeElement)) { chosen.classList.remove('on'); } }, 6000);
       }
       goTo(a.getAttribute('data-ch'), o);
-    });
-  });
-
-  /* calculatoarele rulează o singură dată, în panou: linkurile din poveste (data-calc-go) duc acolo și mută focusul pe primul câmp */
-  $$('[data-calc-go]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var id = (a.getAttribute('href') || '').substring(1);
-      var el = document.getElementById(id);
-      if (!el) { return; }
-      e.preventDefault();
-      el.scrollIntoView({ behavior: animOn ? 'smooth' : 'auto', block: 'start' });
-      var f = el.querySelector('input') || el.querySelector('h2');
-      if (f) { if (f.tagName !== 'INPUT') { f.setAttribute('tabindex', '-1'); } try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }
-      if (window.history && window.history.pushState) { window.history.pushState(null, '', '#' + id); }
-    });
-  });
-
-  /* „Ai nevoie de...”: completează formularul cu fraza aleasă (fără JS, linkul duce la formular) */
-  $$('[data-need]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var form = document.getElementById('lead');
-      var ta = form && form.elements ? form.elements.proces : null;
-      if (!form || !ta) { return; }
-      e.preventDefault();
-      ta.value = a.getAttribute('data-need') || '';
-      form.scrollIntoView({ behavior: animOn ? 'smooth' : 'auto', block: 'center' });
-      try { ta.focus({ preventScroll: true }); } catch (x) { ta.focus(); }
     });
   });
 
