@@ -1,0 +1,321 @@
+/*
+ * subtitrare.css — Subtitrare live / axait.ro
+ * Brand: #F7F5F0 background, #0B1226 navy, Space Grotesk titluri, Instrument Sans text
+ * Fișier separat: script-src 'self' (fără inline styles în HTML)
+ */
+
+/* ---- Reset minimal ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ---- Tokens ---- */
+:root {
+  --bg:       #F7F5F0;
+  --navy:     #0B1226;
+  --navy-70:  rgba(11, 18, 38, 0.70);
+  --navy-10:  rgba(11, 18, 38, 0.08);
+  --accent:   #1D4ED8;      /* albastru unic — butoane primare */
+  --muted:    #6B7280;
+  --border:   rgba(11, 18, 38, 0.14);
+  --ok:       #16A34A;
+  --warn:     #D97706;
+  --err:      #DC2626;
+
+  /* bara de subtitrare */
+  --sub-size:  40px;
+  --sub-lines: 2;
+
+  /* fonturi (site-ul le servește din /fonts/ — link Google Fonts doar pentru previzualizare) */
+  --font-title: "Space Grotesk", system-ui, sans-serif;
+  --font-body:  "Instrument Sans", system-ui, sans-serif;
+}
+
+/* ---- Layout ---- */
+html, body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 20px 72px;
+  display: grid;
+  gap: 24px;
+}
+
+/* ---- Tipografie ---- */
+h1 {
+  font-family: var(--font-title);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+h2 {
+  font-family: var(--font-title);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.lead {
+  font-size: 1.0625rem;
+  color: var(--muted);
+  max-width: 60ch;
+  margin-top: 10px;
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ---- Banner compatibilitate browser ---- */
+.browser-banner {
+  display: none;    /* JS îl activează pe Firefox/Safari */
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 0.875rem;
+  color: #92400E;
+  gap: 10px;
+  align-items: flex-start;
+}
+.browser-banner.visible { display: flex; }
+.browser-banner svg { flex: none; margin-top: 2px; }
+
+/* ---- Card ---- */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+/* ---- Rând de controale ---- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+select, input[type="range"] {
+  font: inherit;
+}
+
+select {
+  background: var(--bg);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  min-width: 200px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px;
+}
+select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--navy);
+  cursor: pointer;
+}
+.check input { accent-color: var(--accent); }
+
+/* ---- Butoane ---- */
+button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--navy);
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--navy-10); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+button.primary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+button.primary:hover:not(:disabled) { background: #1a2a4a; border-color: #1a2a4a; }
+
+button.big { font-size: 1.0625rem; padding: 13px 22px; }
+
+/* ---- Stare (microfon / traducere) ---- */
+.status {
+  display: grid;
+  gap: 7px;
+  font-size: 0.875rem;
+}
+.status-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.dot.ok   { background: var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.err  { background: var(--err); }
+
+.status.live .dot.ok { animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* ---- Bara de subtitrare ---- */
+.stage {
+  background: var(--navy);
+  border-radius: 12px;
+  padding: 18px 26px;
+  min-height: calc(var(--sub-size) * 1.3 * var(--sub-lines) + 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  position: relative;
+}
+
+.subs {
+  height: calc(var(--sub-size) * 1.3 * var(--sub-lines));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.subs p {
+  color: #fff;
+  font-size: var(--sub-size);
+  line-height: 1.3;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--font-title);
+}
+.subs p:lang(zh) {
+  font-family: system-ui, "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+.subs p:lang(ja) {
+  font-family: system-ui, "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+}
+.subs p.orig     { color: rgba(247,245,240,0.55); font-size: calc(var(--sub-size) * 0.6); font-weight: 400; }
+.subs p.pending  { color: rgba(255,255,255,0.75); }
+.subs .placeholder { color: rgba(247,245,240,0.75); font-size: 1rem; font-weight: 400; font-family: var(--font-body); }
+
+.stage:fullscreen {
+  border-radius: 0;
+  justify-content: flex-end;
+  padding: 3vh 4vw;
+}
+
+/* ---- Indicator stare în bara de subtitrare ---- */
+.barstatus {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: rgba(247,245,240,0.9);
+  background: rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.barstatus[hidden] { display: none; }
+
+/* ---- Pași de utilizare ---- */
+ol.sl-steps {
+  padding-left: 22px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.9375rem;
+  color: var(--navy);
+}
+ol.sl-steps li::marker { color: var(--muted); }
+
+/* ---- Transparență AI ---- */
+.transparency {
+  border-left: 3px solid var(--border);
+  padding: 10px 16px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.transparency strong { color: var(--navy); }
+
+/* ---- CTA spre studio ---- */
+.cta-studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 2px;
+  transition: border-color 0.15s;
+}
+.cta-studio:hover { border-color: var(--navy); }
+
+/* ---- Footer ---- */
+footer.page-footer {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: center;
+  padding-top: 8px;
+}
+footer.page-footer a { color: var(--muted); }
+footer.page-footer a:hover { color: var(--navy); }
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+  main { padding: 28px 16px 48px; }
+  .card { padding: 18px 16px; }
+  button.big { width: 100%; justify-content: center; }
+  select { min-width: 0; width: 100%; }
+}
+
+/* v4.1 premium: pagina e mereu pe fond deschis (fereastra „bara peste prezentare” are fondul ei negru); tokenii site-ului pentru tema de noapte nu trebuie să schimbe paginea (contrast 4,5:1) */
+html:root:root:root { color-scheme: light; --bg: #F7F5F0; --navy: #0B1226; --muted: #4A5168; --accent: #1D4ED8; --border: rgba(11, 18, 38, 0.28); }
+.sl-steps strong, .sl-steps em { display: inline; }
